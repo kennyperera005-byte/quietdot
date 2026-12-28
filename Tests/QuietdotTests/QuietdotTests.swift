@@ -1,6 +1,6 @@
 import Foundation
 @testable import HeadphoneKit
-import HeadphoneShared
+@testable import HeadphoneShared
 import Testing
 
 @Suite struct Contrast {
@@ -87,6 +87,30 @@ import Testing
     }
 }
 
+@Suite struct WidgetStore {
+    @Test func noticesWhenTheWidgetSaidTheAppWasClosed() throws {
+        let name = "quietdot-test-\(UUID().uuidString)"
+        let store = try #require(UserDefaults(suiteName: name))
+        defer { store.removePersistentDomain(forName: name) }
+        let searching = HeadphoneState()
+        #expect(SharedStore.save(searching, in: store), "first save replaces the closed state the widget assumes")
+        #expect(!SharedStore.save(searching, in: store), "nothing new to show")
+        SharedStore.save(HeadphoneState(trouble: .appClosed), in: store)
+        #expect(SharedStore.save(searching, in: store), "the widget has to be refreshed")
+        #expect(SharedStore.load(from: store) == searching)
+    }
+}
+
+@Suite struct Confirming {
+    @Test func anOldModeDoesNotConfirmAChange() {
+        let change = PendingMode(target: .transparent, sentAt: .now)
+        #expect(!change.isConfirmed(by: .off))
+        #expect(!change.isConfirmed(by: .active(.high)))
+        #expect(change.isConfirmed(by: .transparent))
+        #expect(!PendingMode(target: .active(.high), sentAt: .now).isConfirmed(by: .active(.low)))
+    }
+}
+
 @Suite struct OnlyOurHeadphones {
     @Test func nameMustBePaired() {
         let paired = ["Nothing Headphone (1)", "Desk Speaker"]
@@ -94,6 +118,21 @@ import Testing
         #expect(!PairedHeadphones.matches(name: "Nothing Ear (a)", pairedNames: paired))
         #expect(!PairedHeadphones.matches(name: "", pairedNames: [""]))
         #expect(!PairedHeadphones.matches(name: "Nothing Headphone (1)", pairedNames: []))
+    }
+
+    @Test func anotherDevicePlayingDoesNotKeepOursConnected() {
+        let ours = "00:11:22:AA:BB:CC", other = "00-11-22-dd-ee-ff"
+        #expect(PairedHeadphones.compare(address: ours, pairedAddresses: ["00-11-22-aa-bb-cc", other]) == .ours)
+        #expect(PairedHeadphones.compare(address: ours, pairedAddresses: [other]) == .stranger)
+    }
+
+    @MainActor @Test func aRefusedPairIsWelcomeAgainOnceItPlays() {
+        let headphones = PairedHeadphones(), id = UUID()
+        let without: Set = ["00-11-22-dd-ee-ff"], with = without.union(["00-11-22-aa-bb-cc"])
+        headphones.refuse(id, playing: without)
+        #expect(headphones.isRefused(id, playing: without))
+        #expect(!headphones.isRefused(id, playing: with))
+        #expect(!headphones.isRefused(UUID(), playing: without))
     }
 
     @Test func sameNameButDifferentPairIsAStranger() {

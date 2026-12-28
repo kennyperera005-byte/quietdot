@@ -12,3 +12,4 @@ Copied from version 1.17.0 on 2026-12-26. GPL-3.0, licence kept in its folder.
 8. Device names are no longer readable in the Mac's system log. People often put their own name there.
 9. Added `BrokenDataTests`.
 10. Added `onEarDetection`. After an ear detection change, and in `refreshStatus()`, the setting is read back.
+11. An impossible number in a custom equalizer message is refused instead of crashing the app.

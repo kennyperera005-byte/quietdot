@@ -8,7 +8,7 @@ This is our own review from December 2026, not an outside audit.
 - **Its own files only:** the last known headphone state, your last noise cancelling strength, and a small log.
 
 ## What it does to stay safe
-- Connects only to headphones that are paired with your Mac and in use for sound. It then checks their address, so it leaves other people's pairs alone.
+- Controls only headphones that are paired with your Mac and in use for sound. To tell them apart it may briefly connect to a nearby pair with a matching or Nothing or CMF name. If the address isn't one of yours, it lets go and changes nothing.
 - Keeps serial numbers, addresses and device names out of its log. The log stops at 256 KB, stays on your Mac and is readable only by you.
 - Uses Apple's hardened runtime, which blocks injected code.
 - Is tested with thousands of random and broken Bluetooth messages.

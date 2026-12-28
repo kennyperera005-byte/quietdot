@@ -697,15 +697,16 @@ extension BluetoothResponse {
             return nil
         }
 
-        func clamp(_ value: Int, min: Int, max: Int) -> Int {
-            Swift.max(min, Swift.min(max, value))
+        // Local change: limit before converting. Int() crashes on a value that is not a number or is too large.
+        guard bassValue.isFinite, midValue.isFinite, trebleValue.isFinite else {
+            return nil
         }
 
-        return EQPresetCustom(
-            bass: clamp(Int(bassValue.rounded()), min: -6, max: 6),
-            mid: clamp(Int(midValue.rounded()), min: -6, max: 6),
-            treble: clamp(Int(trebleValue.rounded()), min: -6, max: 6)
-        )
+        func gain(_ value: Float) -> Int {
+            Int(Swift.max(-6, Swift.min(6, value)).rounded())
+        }
+
+        return EQPresetCustom(bass: gain(bassValue), mid: gain(midValue), treble: gain(trebleValue))
     }
 
     func parseGestures(for model: DeviceModel? = nil) -> [Gesture] {

@@ -32,7 +32,7 @@ final class PairedHeadphones {
     func mayConnect(to peripheral: CBPeripheral) -> Bool {
         guard let name = peripheral.name else { return false }
         let playing = playing
-        guard refused[peripheral.identifier] != Set(playing.map(\.address)) else { return false }
+        guard !isRefused(peripheral.identifier, playing: Set(playing.map(\.address))) else { return false }
         // A renamed pair can still announce its factory name, so that is allowed as far as the second check.
         return !playing.isEmpty && (Self.matches(name: name, pairedNames: playing.map(\.name)) || Self.isFactoryName(name))
     }
@@ -40,14 +40,18 @@ final class PairedHeadphones {
     enum Answer { case ours, stranger, cannotTell }
 
     /// Second check, once connected: is this the very pair that is playing sound here?
-    func check(address: String?, name: String?) -> Answer {
+    /// A stranger is refused together with the list that ruled it out. Reading the list again
+    /// could find the pair already back, and then it would be refused for no reason.
+    func check(_ id: UUID?, address: String?, name: String?) -> Answer {
         let playing = playing
-        let answer = Self.compare(address: address, pairedAddresses: playing.map(\.address))
-        guard answer == .cannotTell else { return answer }
-        return Self.matches(name: name ?? "", pairedNames: playing.map(\.name)) ? .cannotTell : .stranger
+        var answer = Self.compare(address: address, pairedAddresses: playing.map(\.address))
+        if answer == .cannotTell, !Self.matches(name: name ?? "", pairedNames: playing.map(\.name)) { answer = .stranger }
+        if answer == .stranger, let id { refuse(id, playing: Set(playing.map(\.address))) }
+        return answer
     }
 
-    func refuse(_ id: UUID) { refused[id] = Set(playing.map(\.address)) }
+    func refuse(_ id: UUID, playing: Set<String>) { refused[id] = playing }
+    func isRefused(_ id: UUID, playing: Set<String>) -> Bool { refused[id] == playing }
 
     // MARK: Plain rules, covered by tests
 

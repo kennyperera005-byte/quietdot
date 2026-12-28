@@ -63,15 +63,24 @@ public enum SharedStore {
         return UserDefaults(suiteName: group)
     }
 
-    public static func load() -> HeadphoneState {
+    public static func load() -> HeadphoneState { load(from: defaults) }
+
+    static func load(from defaults: UserDefaults?) -> HeadphoneState {
         guard let data = defaults?.data(forKey: "state.v3"),
               let state = try? JSONDecoder().decode(HeadphoneState.self, from: data) else { return .init(trouble: .appClosed) }
         return state
     }
 
-    public static func save(_ state: HeadphoneState) {
-        guard let data = try? JSONEncoder().encode(state) else { return }
-        defaults?.set(data, forKey: "state.v3")
+    /// True when this replaced something different, including what the widget wrote itself.
+    @discardableResult
+    public static func save(_ state: HeadphoneState) -> Bool { save(state, in: defaults) }
+
+    @discardableResult
+    static func save(_ state: HeadphoneState, in defaults: UserDefaults?) -> Bool {
+        guard let defaults, let data = try? JSONEncoder().encode(state) else { return false }
+        let replaced = load(from: defaults) != state
+        defaults.set(data, forKey: "state.v3")
+        return replaced
     }
 
     /// The app counts every tap it hears, so the widget can tell "app closed" from "headphones slow".

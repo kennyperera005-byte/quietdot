@@ -64,7 +64,7 @@ Turn off Open at login in the app if you used it, quit Quietdot, remove the widg
 
 ## Privacy
 
-No account, no tracking and no internet access: macOS blocks the app from going online. It only talks to headphones that are paired with your Mac and in use for sound. More in [SECURITY.md](SECURITY.md).
+No account, no tracking and no internet access: macOS blocks the app from going online. It only controls headphones that are paired with your Mac and in use for sound. To find them, it may briefly connect to a nearby Nothing or CMF pair, check its address and let go. More in [SECURITY.md](SECURITY.md).
 
 ## For developers
 
