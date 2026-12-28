@@ -58,6 +58,10 @@ Please don't pass on the app you built. Its signature can include your name or e
 - **No widget in the list:** open Quietdot from the Applications folder inside your home folder, then look again.
 - **Anything else:** choose Show log in Finder from the menu bar icon. The log has no serial numbers, addresses or device names.
 
+## Known issue
+
+After a force quit, the widget shows old information until you tap it.
+
 ## Remove it
 
 Turn off Open at login in the app if you used it, quit Quietdot, remove the widget, and move `Quietdot.app` from the Applications folder inside your home folder to the Trash.
