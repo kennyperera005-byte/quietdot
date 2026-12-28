@@ -1,0 +1,144 @@
+import Foundation
+
+public enum NoiseMode: String, Codable, CaseIterable, Sendable {
+    case quiet, open, off
+
+    public var word: String {
+        switch self { case .quiet: "Quiet"; case .open: "Open"; case .off: "Off" }
+    }
+    /// What VoiceOver reads. Starts with the word on screen, so Voice Control works too.
+    public var spokenName: String {
+        switch self {
+        case .quiet: "Quiet, noise cancellation"
+        case .open: "Open, transparency"
+        case .off: "Off"
+        }
+    }
+}
+
+public enum Sound: String, Codable, CaseIterable, Sendable {
+    case balanced, moreBass, moreTreble, voice, advanced
+
+    public var word: String {
+        switch self {
+        case .balanced: "Balanced"
+        case .moreBass: "More bass"
+        case .moreTreble: "More treble"
+        case .voice: "Voice"
+        case .advanced: "Advanced"
+        }
+    }
+}
+
+/// What the background app last heard from the headphones. The widget only ever displays this.
+public struct HeadphoneState: Codable, Equatable, Sendable {
+    public var connected: Bool
+    public var battery: Int?
+    public var mode: NoiseMode?
+    public var sound: Sound?
+    /// Whether the headphones notice being taken off. Nil until they have said.
+    public var earDetection: Bool?
+    /// Meaningful while not connected.
+    public var trouble: Trouble
+    /// Goes up each time the headphones confirm a new mode. Drives the pulse.
+    public var confirmed: Int
+
+    public init(connected: Bool = false, battery: Int? = nil, mode: NoiseMode? = nil, sound: Sound? = nil, earDetection: Bool? = nil, trouble: Trouble = .searching, confirmed: Int = 0) {
+        self.connected = connected
+        self.battery = battery
+        self.mode = mode
+        self.sound = sound
+        self.earDetection = earDetection
+        self.trouble = trouble
+        self.confirmed = confirmed
+    }
+
+    public var isLow: Bool { (battery ?? 100) <= 15 }
+}
+
+/// Small shared store both the app and the widget may read.
+public enum SharedStore {
+    private static var defaults: UserDefaults? {
+        guard let group = Bundle.main.object(forInfoDictionaryKey: "AppGroup") as? String else { return nil }
+        return UserDefaults(suiteName: group)
+    }
+
+    public static func load() -> HeadphoneState {
+        guard let data = defaults?.data(forKey: "state.v3"),
+              let state = try? JSONDecoder().decode(HeadphoneState.self, from: data) else { return .init(trouble: .appClosed) }
+        return state
+    }
+
+    public static func save(_ state: HeadphoneState) {
+        guard let data = try? JSONEncoder().encode(state) else { return }
+        defaults?.set(data, forKey: "state.v3")
+    }
+
+    /// The app counts every tap it hears, so the widget can tell "app closed" from "headphones slow".
+    public static var tapsHeard: Int {
+        get { defaults?.integer(forKey: "tapsHeard") ?? 0 }
+        set { defaults?.set(newValue, forKey: "tapsHeard") }
+    }
+
+    /// Goes up with every answer from the headphones, so a tap can wait for a fresh one.
+    public static var answers: Int {
+        get { defaults?.integer(forKey: "answers") ?? 0 }
+        set { defaults?.set(newValue, forKey: "answers") }
+    }
+}
+
+/// A tap sent from the widget to the app.
+public enum Tap: Equatable, Sendable {
+    case mode(NoiseMode)
+    case sound(Sound)
+    case earDetection(Bool)
+
+    private static let prefix = "blog.ryanperera.quietdot."
+    private static let all = NoiseMode.allCases.map(Tap.mode) + Sound.allCases.map(Tap.sound) + [.earDetection(true), .earDetection(false)]
+    nonisolated(unsafe) private static var handler: (@MainActor (Tap) -> Void)?
+
+    private var name: String {
+        switch self {
+        case .mode(let mode): Self.prefix + "mode." + mode.rawValue
+        case .sound(let sound): Self.prefix + "sound." + sound.rawValue
+        case .earDetection(let on): Self.prefix + "ear." + (on ? "on" : "off")
+        }
+    }
+
+    public func isDone(in state: HeadphoneState) -> Bool {
+        switch self {
+        case .mode(let mode): state.mode == mode
+        case .sound(let sound): state.sound == sound
+        case .earDetection(let on): state.earDetection == on
+        }
+    }
+
+    /// Sends the tap and waits for the headphones to confirm it, so the widget never shows a guess.
+    public func sendAndWait() async {
+        // Always send, even if the widget already shows this: it may be out of date.
+        let heard = SharedStore.tapsHeard, answers = SharedStore.answers
+        CFNotificationCenterPostNotification(
+            CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName(name as CFString), nil, nil, true)
+        for _ in 0..<100 {
+            try? await Task.sleep(for: .milliseconds(20))
+            if SharedStore.answers != answers, isDone(in: SharedStore.load()) { return }
+        }
+        // Nobody picked it up: the app is closed. Say so instead of showing an old mode.
+        if SharedStore.tapsHeard == heard {
+            SharedStore.save(HeadphoneState(trouble: .appClosed, confirmed: SharedStore.load().confirmed))
+        }
+    }
+
+    @MainActor public static func listen(_ action: @escaping @MainActor (Tap) -> Void) {
+        handler = action
+        for tap in all {
+            CFNotificationCenterAddObserver(
+                CFNotificationCenterGetDarwinNotifyCenter(), nil,
+                { _, _, name, _, _ in
+                    guard let raw = name?.rawValue as String?, let tap = Tap.all.first(where: { $0.name == raw }) else { return }
+                    DispatchQueue.main.async { MainActor.assumeIsolated { Tap.handler?(tap) } }
+                },
+                tap.name as CFString, nil, .deliverImmediately)
+        }
+    }
+}

@@ -1,0 +1,24 @@
+name: I tried it
+description: Tell me whether Quietdot worked for you
+title: "Tried it: "
+body:
+  - type: markdown
+    attributes:
+      value: Thank you. "It didn't work" is just as useful. Please don't post serial numbers or Bluetooth addresses.
+  - type: dropdown
+    id: result
+    attributes:
+      label: How far did you get?
+      options: [Everything worked, It installed but something was wrong, It installed but never connected, It didn't install]
+    validations: { required: true }
+  - type: input
+    id: mac
+    attributes: { label: Your Mac and macOS version, placeholder: "MacBook Air M4, macOS 27.2" }
+    validations: { required: true }
+  - type: input
+    id: headphones
+    attributes: { label: Your headphones, colour and firmware, placeholder: "Headphone (1), white, firmware from the Nothing X app" }
+    validations: { required: true }
+  - type: textarea
+    id: notes
+    attributes: { label: What happened? }

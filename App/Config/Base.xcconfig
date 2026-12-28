@@ -1,0 +1,13 @@
+// Your Apple team ID lives in Local.xcconfig, which is never committed.
+#include? "Local.xcconfig"
+CODE_SIGN_STYLE = Automatic
+MACOSX_DEPLOYMENT_TARGET = 26.0
+SDKROOT = macosx
+SWIFT_VERSION = 5.0
+GENERATE_INFOPLIST_FILE = YES
+MARKETING_VERSION = 0.0.1
+CURRENT_PROJECT_VERSION = 5
+PRODUCT_NAME = $(TARGET_NAME)
+// Locks: no code injection, and no debugger access in the app people install.
+ENABLE_HARDENED_RUNTIME = YES
+CODE_SIGN_INJECT_BASE_ENTITLEMENTS[config=Release] = NO
