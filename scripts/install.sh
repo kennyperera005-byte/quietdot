@@ -10,7 +10,7 @@ stop() { print -r -- "$1"; exit 1; }
 xcodebuild -version >/dev/null 2>&1 || stop "Xcode isn't ready. Install it from the App Store and open it once. If it still isn't found, run:
   sudo xcode-select -s /Applications/Xcode.app"
 
-# macOS only lets a widget and its app share information when both are signed by the same Apple team.
+# Signed with your own certificate, macOS can tell a new build is the same app, so it needn't ask for Bluetooth each time.
 # The team ID is read from your own certificate and stays in a file that git ignores.
 if [[ ! -f App/Config/Local.xcconfig ]]; then
   TEAMS=("${(@fu)$(security find-certificate -a -c 'Apple Development' -p 2>/dev/null \

@@ -57,10 +57,11 @@ public struct HeadphoneState: Codable, Equatable, Sendable {
 }
 
 /// Small shared store both the app and the widget may read.
+/// It is one named settings file, not an app group, because app groups need an Apple team and the download has none.
 public enum SharedStore {
     private static var defaults: UserDefaults? {
-        guard let group = Bundle.main.object(forInfoDictionaryKey: "AppGroup") as? String else { return nil }
-        return UserDefaults(suiteName: group)
+        guard let name = Bundle.main.object(forInfoDictionaryKey: "SharedSettings") as? String else { return nil }
+        return UserDefaults(suiteName: name)
     }
 
     public static func load() -> HeadphoneState { load(from: defaults) }

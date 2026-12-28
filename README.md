@@ -34,7 +34,22 @@ A small app has to stay open in the menu bar, because widgets can't use Bluetoot
 
 ## Install
 
-There is no ready-made download yet, so you build it on your own Mac. You need macOS 26 or newer, an Apple silicon Mac, [Xcode](https://apps.apple.com/app/xcode/id497799835) (free, but a big download) and an Apple account (free is fine).
+You need an Apple silicon Mac with macOS 26 or newer.
+
+1. [Download the latest Quietdot](../../releases/latest), choose the file that starts with `Quietdot` and ends in `.zip`, and unzip it.
+2. Drag Quietdot into your Applications folder. Do this before you open it, or the widget may not show up.
+3. Open Quietdot. macOS will say it was blocked. Choose Done.
+4. Open System Settings, then Privacy & Security. Scroll down to the message about Quietdot and choose Open Anyway. You may need your password.
+5. Allow Bluetooth when macOS asks.
+6. Right-click your desktop, choose Edit Widgets, and search for Quietdot.
+
+**Why macOS blocks it:** Apple checks apps from developers who pay for its yearly membership. I don't yet, so Apple hasn't checked this one. Only choose Open Anyway if you downloaded it from this page and you're comfortable with that. If you aren't, you can read the code and build it yourself.
+
+After an update, macOS may ask you to allow Quietdot and Bluetooth again.
+
+## Build it yourself
+
+You also need [Xcode](https://apps.apple.com/app/xcode/id497799835) (free, but a big download) and an Apple account (free is fine).
 
 1. Open Xcode once and let it finish setting up.
 2. In Xcode, open Settings, then Accounts, and add your Apple account. Choose Manage Certificates, press +, and pick Apple Development.
@@ -55,7 +70,7 @@ Please don't pass on the app you built. Its signature can include your name or e
 
 - **Not connected:** connect the headphones in Bluetooth settings and choose them as the Mac's sound output first.
 - **Can't connect:** close Nothing X on your phone and any ear (web) page. The headphones may only accept one controlling app at a time.
-- **No widget in the list:** open Quietdot from the Applications folder inside your home folder, then look again.
+- **No widget in the list:** check that Quietdot is in an Applications folder, open it from there, then look again.
 - **Anything else:** choose Show log in Finder from the menu bar icon. The log has no serial numbers, addresses or device names.
 
 ## Known issue
@@ -64,7 +79,7 @@ After a force quit, the widget shows old information until you tap it.
 
 ## Remove it
 
-Turn off Open at login in the app if you used it, quit Quietdot, remove the widget, and move `Quietdot.app` from the Applications folder inside your home folder to the Trash.
+Turn off Open at login in the app if you used it, quit Quietdot, remove the widget, and move Quietdot to the Trash. If you built it yourself, it's in the Applications folder inside your home folder.
 
 ## Privacy
 
@@ -76,6 +91,7 @@ No account, no tracking and no internet access: macOS blocks the app from going 
 swift test                          # automatic tests
 ./scripts/install.sh --build-only   # build without installing
 ./scripts/snapshots.sh states.png   # draw every widget state
+./scripts/make-download.sh          # make the zip people download
 ```
 
 ## Credits and licence

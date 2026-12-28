@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleDisplayName</key><string>Quietdot</string>
-  <key>AppGroup</key><string>$(DEVELOPMENT_TEAM).quietdot</string>
+  <key>SharedSettings</key><string>blog.ryanperera.quietdot.shared</string>
   <key>NSExtension</key>
   <dict><key>NSExtensionPointIdentifier</key><string>com.apple.widgetkit-extension</string></dict>
 </dict>

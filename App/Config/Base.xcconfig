@@ -5,7 +5,7 @@ MACOSX_DEPLOYMENT_TARGET = 26.0
 SDKROOT = macosx
 SWIFT_VERSION = 5.0
 GENERATE_INFOPLIST_FILE = YES
-MARKETING_VERSION = 0.0.1
+MARKETING_VERSION = 0.1.0
 CURRENT_PROJECT_VERSION = 5
 PRODUCT_NAME = $(TARGET_NAME)
 // Locks: no code injection, and no debugger access in the app people install.

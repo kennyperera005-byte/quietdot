@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>AppGroup</key><string>$(DEVELOPMENT_TEAM).quietdot</string>
+  <key>SharedSettings</key><string>blog.ryanperera.quietdot.shared</string>
   <key>CFBundleDisplayName</key><string>Quietdot</string>
   <key>NSBluetoothAlwaysUsageDescription</key>
   <string>Uses Bluetooth to read your headphones' battery and change noise control.</string>

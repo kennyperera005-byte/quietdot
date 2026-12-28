@@ -1,0 +1,35 @@
+QUIETDOT
+An early test version of a Mac desktop widget for Nothing Headphone (1).
+Unofficial, by Ryan Perera. Not made, endorsed or supported by Nothing.
+
+You need an Apple silicon Mac with macOS 26 or newer.
+
+TO INSTALL
+1. Drag Quietdot into your Applications folder. Do this before you open it.
+2. Open Quietdot. macOS will say it was blocked. Choose Done.
+3. Open System Settings, then Privacy & Security. Scroll down to the message
+   about Quietdot and choose Open Anyway. You may need your password.
+4. Allow Bluetooth when macOS asks.
+5. Connect your headphones and choose them as your Mac's sound output.
+6. Right-click your desktop, choose Edit Widgets, and search for Quietdot.
+
+WHY MACOS BLOCKS IT
+Apple checks apps from developers who pay for its yearly membership. I don't
+yet, so Apple hasn't checked this one. Only allow it if you downloaded it from
+https://github.com/kennyperera005-byte/quietdot and you're comfortable with
+that.
+
+PRIVACY
+No account, no tracking and no internet access. Quietdot only controls
+headphones that are paired with your Mac and in use for sound. To find them, it
+may briefly connect to a nearby Nothing or CMF pair, check its address and let
+go.
+
+KNOWN ISSUE
+After a force quit, the widget shows old information until you tap it.
+
+TELL ME HOW IT WENT
+Email hello@ryanperera.blog, even if it didn't work.
+
+The code is free and open source under the GPL-3.0 licence:
+https://github.com/kennyperera005-byte/quietdot

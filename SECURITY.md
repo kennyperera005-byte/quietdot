@@ -14,6 +14,7 @@ This is our own review from December 2026, not an outside audit.
 - Is tested with thousands of random and broken Bluetooth messages.
 
 ## Known limits
+- The download is not signed with a paid Apple certificate or checked by Apple, so macOS blocks it until you allow it. Each release lists a SHA-256 code, so you can check that your file is the one I published.
 - Another app already running on your Mac could send Quietdot a tap signal. The most it could do is change noise mode, sound preset or ear detection.
 - If headphones don't share their address, only their name is checked. Headphone (1) does share it.
 
