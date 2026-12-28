@@ -79,9 +79,8 @@ public final class HeadphoneLink: ObservableObject {
                     continue
                 }
                 // Another paired device may still be playing. Ours has to be the one, or macOS can't take it back.
-                if self.isConnected, self.ours.check(address: self.address, name: self.device.currentPeripheralName) == .stranger {
+                if self.isConnected, self.ours.check(self.device.currentPeripheralIdentifier, address: self.address, name: self.device.currentPeripheralName) == .stranger {
                     TestLog.write("this pair is no longer a sound output, letting go")
-                    if let id = self.device.currentPeripheralIdentifier { self.ours.refuse(id) }
                     self.device.disconnect()
                     continue
                 }
@@ -208,14 +207,19 @@ public final class HeadphoneLink: ObservableObject {
     /// Run with --self-test: switches through every mode three times, then restores the original.
     public func selfTest() async {
         for _ in 0..<40 where mode == nil { try? await Task.sleep(for: .milliseconds(500)) }
-        guard let original = mode else { TestLog.write("self-test: never connected"); return }
+        guard let original = mode, let pair = device.currentPeripheralIdentifier else { TestLog.write("self-test: never connected"); return }
         try? await Task.sleep(for: .seconds(2))
         var passed = 0
         let targets: [NoiseCancellationMode] = [.active(.high), .transparent, .off]
+        // Another pair may take over halfway. Never test it, or give it the first pair's mode.
+        var samePair: Bool { isConnected && device.currentPeripheralIdentifier == pair }
         for target in targets + targets + targets {
+            guard samePair else { break }
             if await check(target) { passed += 1 }
         }
-        let restored = await check(original)
+        for _ in 0..<40 where !samePair { try? await Task.sleep(for: .milliseconds(500)) }
+        var restored = false
+        if samePair { restored = await check(original) && samePair }
         TestLog.write("self-test: \(passed)/9 confirmed, original mode restored: \(restored)")
     }
 
@@ -252,11 +256,10 @@ public final class HeadphoneLink: ObservableObject {
     private func connected(_ result: Result<DeviceInfo, Error>) {
         switch result {
         case .success(let info):
-            let answer = ours.check(address: info.bluetoothAddress, name: device.currentPeripheralName)
+            let answer = ours.check(device.currentPeripheralIdentifier, address: info.bluetoothAddress, name: device.currentPeripheralName)
             guard answer != .stranger else {
                 // Someone else's headphones, or a pair of ours that isn't playing here. Let go.
                 TestLog.write("not the pair playing sound here, leaving them alone")
-                if let id = device.currentPeripheralIdentifier { ours.refuse(id) }
                 device.disconnect()
                 return
             }

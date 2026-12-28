@@ -126,6 +126,15 @@ import Testing
         #expect(PairedHeadphones.compare(address: ours, pairedAddresses: [other]) == .stranger)
     }
 
+    @MainActor @Test func aRefusedPairIsWelcomeAgainOnceItPlays() {
+        let headphones = PairedHeadphones(), id = UUID()
+        let without: Set = ["00-11-22-dd-ee-ff"], with = without.union(["00-11-22-aa-bb-cc"])
+        headphones.refuse(id, playing: without)
+        #expect(headphones.isRefused(id, playing: without))
+        #expect(!headphones.isRefused(id, playing: with))
+        #expect(!headphones.isRefused(UUID(), playing: without))
+    }
+
     @Test func sameNameButDifferentPairIsAStranger() {
         let paired = ["00-11-22-aa-bb-cc"]
         #expect(PairedHeadphones.compare(address: "00:11:22:AA:BB:CC", pairedAddresses: paired) == .ours)
