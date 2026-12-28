@@ -1,0 +1,363 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		000000000000A10000000002 /* HeadphoneKit in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000A10000000001 /* HeadphoneKit */; };
+		000000000000A10000000004 /* HeadphoneShared in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000A10000000003 /* HeadphoneShared */; };
+		000000000000A10000000008 /* HeadphoneShared in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000A10000000007 /* HeadphoneShared */; };
+		000000000000A1000000000B /* QuietdotWidget.appex in Embed Widget */ = {isa = PBXBuildFile; fileRef = 000000000000A1000000000C /* QuietdotWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		000000000000A1000000000E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000A1000000000F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000A10000000010;
+			remoteInfo = QuietdotWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		000000000000A1000000000D /* Embed Widget */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				000000000000A1000000000B /* QuietdotWidget.appex in Embed Widget */,
+			);
+			name = "Embed Widget";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		000000000000A1000000000C /* QuietdotWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QuietdotWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000A10000000012 /* Quietdot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Quietdot.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000A10000000013 /* Config/Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Base.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		000000000000A10000000014 /* Host */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Host;
+			sourceTree = "<group>";
+		};
+		000000000000A10000000015 /* Widget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000FFF /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		000000000000A10000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000A10000000002 /* HeadphoneKit in Frameworks */,
+				000000000000A10000000004 /* HeadphoneShared in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000A1000000000A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000A10000000008 /* HeadphoneShared in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		000000000000A10000000016 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000A10000000012 /* Quietdot.app */,
+				000000000000A1000000000C /* QuietdotWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		000000000000A10000000017 = {
+			isa = PBXGroup;
+			children = (
+				000000000000A10000000014 /* Host */,
+				000000000000A10000000015 /* Widget */,
+				A10000000000000000000FFF /* Shared */,
+				000000000000A10000000013 /* Config/Base.xcconfig */,
+				000000000000A10000000016 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000000000A10000000010 /* QuietdotWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000A1000000001B /* Build configuration list for PBXNativeTarget "QuietdotWidget" */;
+			buildPhases = (
+				000000000000A10000000009 /* Sources */,
+				000000000000A1000000000A /* Frameworks */,
+				A10000000000000000000FFE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				000000000000A10000000015 /* Widget */,
+				A10000000000000000000FFF /* Shared */,
+			);
+			name = QuietdotWidget;
+			packageProductDependencies = (
+				000000000000A10000000007 /* HeadphoneShared */,
+			);
+			productName = QuietdotWidget;
+			productReference = 000000000000A1000000000C /* QuietdotWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		000000000000A10000000019 /* Quietdot */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000A1000000001A /* Build configuration list for PBXNativeTarget "Quietdot" */;
+			buildPhases = (
+				000000000000A10000000005 /* Sources */,
+				000000000000A10000000006 /* Frameworks */,
+				A10000000000000000000FFD /* Resources */,
+				000000000000A1000000000D /* Embed Widget */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000A10000000011 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				000000000000A10000000014 /* Host */,
+				A10000000000000000000FFF /* Shared */,
+			);
+			name = Quietdot;
+			packageProductDependencies = (
+				000000000000A10000000001 /* HeadphoneKit */,
+				000000000000A10000000003 /* HeadphoneShared */,
+			);
+			productName = Quietdot;
+			productReference = 000000000000A10000000012 /* Quietdot.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000A1000000000F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+			};
+			buildConfigurationList = 000000000000A1000000001E /* Build configuration list for PBXProject "Quietdot" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 000000000000A10000000017;
+			packageReferences = (
+				000000000000A10000000018 /* XCLocalSwiftPackageReference ".." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 000000000000A10000000016 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000A10000000019 /* Quietdot */,
+				000000000000A10000000010 /* QuietdotWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A10000000000000000000FFD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000FFE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000000000A10000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000A10000000009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		000000000000A10000000011 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000A10000000010 /* QuietdotWidget */;
+			targetProxy = 000000000000A1000000000E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		000000000000A1000000001C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 000000000000A10000000013 /* Config/Base.xcconfig */;
+			buildSettings = {
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		000000000000A1000000001D /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 000000000000A10000000013 /* Config/Base.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		000000000000A1000000001F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/Host.entitlements;
+				INFOPLIST_FILE = "Config/Host-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				PRODUCT_BUNDLE_IDENTIFIER = "blog.ryanperera.quietdot";
+			};
+			name = Debug;
+		};
+		000000000000A10000000020 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/Host.entitlements;
+				INFOPLIST_FILE = "Config/Host-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				PRODUCT_BUNDLE_IDENTIFIER = "blog.ryanperera.quietdot";
+			};
+			name = Release;
+		};
+		000000000000A10000000021 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Widget.entitlements;
+				INFOPLIST_FILE = "Config/Widget-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "blog.ryanperera.quietdot.widget";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		000000000000A10000000022 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Widget.entitlements;
+				INFOPLIST_FILE = "Config/Widget-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "blog.ryanperera.quietdot.widget";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		000000000000A1000000001A /* Build configuration list for PBXNativeTarget "Quietdot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000A1000000001F /* Debug */,
+				000000000000A10000000020 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000A1000000001B /* Build configuration list for PBXNativeTarget "QuietdotWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000A10000000021 /* Debug */,
+				000000000000A10000000022 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000A1000000001E /* Build configuration list for PBXProject "Quietdot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000A1000000001C /* Debug */,
+				000000000000A1000000001D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		000000000000A10000000018 /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		000000000000A10000000001 /* HeadphoneKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HeadphoneKit;
+		};
+		000000000000A10000000003 /* HeadphoneShared */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HeadphoneShared;
+		};
+		000000000000A10000000007 /* HeadphoneShared */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HeadphoneShared;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 000000000000A1000000000F /* Project object */;
+}

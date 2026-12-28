@@ -1,0 +1,13 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+xcuserdata/
+*.log
+.env
+.env.*
+*.p8
+*.p12
+*.mobileprovision
+.claude/settings.local.json
+App/Config/Local.xcconfig
