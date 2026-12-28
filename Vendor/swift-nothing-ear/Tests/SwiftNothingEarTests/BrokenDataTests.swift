@@ -47,6 +47,27 @@ final class BrokenDataTests: XCTestCase {
         }
     }
 
+    func testImpossibleEqualizerNumbersNeverCrash() {
+        func parsed(_ gain: Float, band: Int) -> EQPresetCustom? {
+            var payload: [UInt8] = [3, 0, 0, 0, 0]
+            for id in 0..<3 {
+                let bits = (id == band ? gain : 2).bitPattern
+                payload += [UInt8(id)] + (0..<4).map { UInt8((bits >> ($0 * 8)) & 0xFF) } + [UInt8](repeating: 0, count: 8)
+            }
+            let message: [UInt8] = [0x55, 0x60, 0x01, 0x44, 0x40, UInt8(payload.count), 0, 1] + payload
+            makeDevice(.headphone1(.black)).processResponse(Data(message))
+            return BluetoothResponse(data: message)?.parseCustomEQPreset()
+        }
+
+        for band in 0..<3 {
+            for gain in [Float.nan, .infinity, -.infinity] { XCTAssertNil(parsed(gain, band: band)) }
+            for (gain, expected) in [(Float.greatestFiniteMagnitude, 6), (-.greatestFiniteMagnitude, -6), (3, 3)] {
+                guard let result = parsed(gain, band: band) else { XCTFail("A usable gain was refused"); continue }
+                XCTAssertEqual([result.bass, result.mid, result.treble][band], expected)
+            }
+        }
+    }
+
     func testCutOffAndOversizedMessagesNeverCrash() {
         for model in models {
             let device = makeDevice(model)

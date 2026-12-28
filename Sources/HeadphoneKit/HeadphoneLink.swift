@@ -29,7 +29,9 @@ public final class HeadphoneLink: ObservableObject {
 
     private var device: Device!
     private let ours = PairedHeadphones()
-    private var sentAt: Date?
+    private var pending: PendingMode?
+    /// The connected pair, as it gave it. Never written to the log.
+    private var address: String?
     private var sendCount = 0
     private var searchingSince = Date.now
     private var lastHeard = Date.distantPast
@@ -74,6 +76,13 @@ public final class HeadphoneLink: ObservableObject {
                         TestLog.write("no longer a sound output, letting go")
                     }
                     if self.device.connectionStatus == .scanning { self.device.stopScanning() } else if self.device.connectionStatus != .disconnected { self.device.disconnect() }
+                    continue
+                }
+                // Another paired device may still be playing. Ours has to be the one, or macOS can't take it back.
+                if self.isConnected, self.ours.check(address: self.address, name: self.device.currentPeripheralName) == .stranger {
+                    TestLog.write("this pair is no longer a sound output, letting go")
+                    if let id = self.device.currentPeripheralIdentifier { self.ours.refuse(id) }
+                    self.device.disconnect()
                     continue
                 }
                 if !self.soundWasConnected { self.soundWasConnected = true; self.searchingSince = .now; TestLog.write("headphones are a sound output") }
@@ -225,7 +234,7 @@ public final class HeadphoneLink: ObservableObject {
     private func send(_ target: NoiseCancellationMode) {
         sendCount += 1
         let thisSend = sendCount
-        sentAt = .now
+        pending = PendingMode(target: target, sentAt: .now)
         waiting = true
         problem = nil
         TestLog.write("sent \(target.label)")
@@ -234,6 +243,7 @@ public final class HeadphoneLink: ObservableObject {
             try? await Task.sleep(for: .seconds(5))
             guard waiting, thisSend == sendCount else { return }
             waiting = false
+            guard isConnected else { return }
             problem = "The headphones didn't confirm the change."
             TestLog.write("NOT confirmed within 5s: \(target.label)")
         }
@@ -251,6 +261,7 @@ public final class HeadphoneLink: ObservableObject {
                 return
             }
             TestLog.write(answer == .ours ? "confirmed as paired with this Mac" : "matched by name only")
+            address = info.bluetoothAddress
             model = info.model.displayName
             status = "Connected"
             problem = nil
@@ -274,6 +285,7 @@ public final class HeadphoneLink: ObservableObject {
         attempt?.cancel()
         searchingSince = .now
         model = nil; battery = nil; mode = nil; eq = nil; earDetection = nil; waiting = false
+        address = nil; pending = nil; problem = nil
         status = "Looking for your headphones"
         TestLog.write("disconnected")
         onChange?()
@@ -293,11 +305,12 @@ public final class HeadphoneLink: ObservableObject {
         guard let value else { return }
         lastHeard = .now
         if case .active(let level) = value { lastLevel = level }
-        let changed = mode != value, answered = sentAt
+        let changed = mode != value
+        // A routine check can answer with the old mode just after a tap. Only the mode asked for counts.
+        let answered = pending.flatMap { $0.isConfirmed(by: value) ? $0.sentAt : nil }
         mode = value
-        sentAt = nil
-        waiting = false
-        problem = nil
+        if answered != nil { pending = nil; waiting = false }
+        if changed || answered != nil { problem = nil }
         onAnswer?()
         guard changed || answered != nil else { return }
         onChange?()
@@ -306,7 +319,8 @@ public final class HeadphoneLink: ObservableObject {
     }
 
     private func failed(_ error: ConnectionError) {
-        waiting = false
+        // A failed command keeps waiting, so the person is told when it isn't confirmed in time.
+        if case .bluetooth = error { waiting = false }
         switch error {
         case .bluetooth(.poweredOff): setTrouble(.bluetoothOff)
         case .bluetooth(.unauthorized): setTrouble(.permissionDenied)
@@ -324,6 +338,14 @@ public final class HeadphoneLink: ObservableObject {
         TestLog.write("trouble: \(next.rawValue)")
         onChange?()
     }
+}
+
+/// A mode change the headphones have not confirmed yet.
+struct PendingMode {
+    let target: NoiseCancellationMode
+    let sentAt: Date
+
+    func isConfirmed(by reported: NoiseCancellationMode) -> Bool { reported == target }
 }
 
 extension NoiseCancellationMode {

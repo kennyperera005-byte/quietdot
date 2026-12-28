@@ -258,9 +258,10 @@ final class Bridge: ObservableObject {
     }
 
     private func save(_ next: HeadphoneState) {
-        SharedStore.save(next)
-        guard next != state else { return }
-        state = next
+        // The widget may have written "app closed" itself, so compare with what it last read too.
+        let replaced = SharedStore.save(next)
+        guard replaced || next != state else { return }
+        if next != state { state = next }
         WidgetCenter.shared.reloadAllTimelines()
     }
 }
