@@ -17,7 +17,10 @@ public enum NoiseMode: String, Codable, CaseIterable, Sendable {
 }
 
 public enum Sound: String, Codable, CaseIterable, Sendable {
-    case balanced, moreBass, moreTreble, voice, advanced
+    case balanced, moreBass, moreTreble, voice, instrument, immersion, pop, rock, electronic, vocals, classical, advanced
+
+    /// What Headphone (1) offers. Also used before the headphones have said what they are.
+    public static let usual: [Sound] = [.balanced, .moreBass, .moreTreble, .voice, .advanced]
 
     public var word: String {
         switch self {
@@ -25,15 +28,33 @@ public enum Sound: String, Codable, CaseIterable, Sendable {
         case .moreBass: "More bass"
         case .moreTreble: "More treble"
         case .voice: "Voice"
+        case .instrument: "Instrument"
+        case .immersion: "Immersion"
+        case .pop: "Pop"
+        case .rock: "Rock"
+        case .electronic: "Electronic"
+        case .vocals: "Vocals"
+        case .classical: "Classical"
         case .advanced: "Advanced"
         }
+    }
+
+    /// Long words are shortened when there are more than five to fit in one row.
+    public func word(among count: Int) -> String {
+        guard count > 5 else { return word }
+        return switch self { case .moreBass: "Bass"; case .moreTreble: "Treble"; default: word }
     }
 }
 
 /// What the background app last heard from the headphones. The widget only ever displays this.
 public struct HeadphoneState: Codable, Equatable, Sendable {
     public var connected: Bool
+    /// For earbuds, the side that runs out first.
     public var battery: Int?
+    /// Only for earbuds.
+    public var buds: Buds?
+    /// The connected pair, or the last one while not connected. Nil until there has been one.
+    public var product: Product?
     public var mode: NoiseMode?
     public var sound: Sound?
     /// Whether the headphones notice being taken off. Nil until they have said.
@@ -43,9 +64,11 @@ public struct HeadphoneState: Codable, Equatable, Sendable {
     /// Goes up each time the headphones confirm a new mode. Drives the pulse.
     public var confirmed: Int
 
-    public init(connected: Bool = false, battery: Int? = nil, mode: NoiseMode? = nil, sound: Sound? = nil, earDetection: Bool? = nil, trouble: Trouble = .searching, confirmed: Int = 0) {
+    public init(connected: Bool = false, battery: Int? = nil, buds: Buds? = nil, product: Product? = nil, mode: NoiseMode? = nil, sound: Sound? = nil, earDetection: Bool? = nil, trouble: Trouble = .searching, confirmed: Int = 0) {
         self.connected = connected
         self.battery = battery
+        self.buds = buds
+        self.product = product
         self.mode = mode
         self.sound = sound
         self.earDetection = earDetection
@@ -53,7 +76,9 @@ public struct HeadphoneState: Codable, Equatable, Sendable {
         self.confirmed = confirmed
     }
 
-    public var isLow: Bool { (battery ?? 100) <= 15 }
+    public var sounds: [Sound] { product?.sounds ?? Sound.usual }
+    public var isLow: Bool { (battery ?? 100) <= Self.lowLevel }
+    public static let lowLevel = 15
 }
 
 /// Small shared store both the app and the widget may read.
@@ -135,7 +160,8 @@ public enum Tap: Equatable, Sendable {
         }
         // Nobody picked it up: the app is closed. Say so instead of showing an old mode.
         if SharedStore.tapsHeard == heard {
-            SharedStore.save(HeadphoneState(trouble: .appClosed, confirmed: SharedStore.load().confirmed))
+            let last = SharedStore.load()
+            SharedStore.save(HeadphoneState(product: last.product, trouble: .appClosed, confirmed: last.confirmed))
         }
     }
 

@@ -137,12 +137,20 @@ struct WidgetFace: View {
     @ViewBuilder private var largeFace: some View {
         if state.connected {
             ZStack(alignment: .top) {
+                if let box = state.buds?.box {
+                    Text("Case \(box)%").font(.system(size: 16, weight: .medium).monospacedDigit())
+                        .padding(.top, 22).padding(.leading, 24)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityLabel("Case battery \(box) percent")
+                }
                 battery(size: 16).padding(.top, 22).padding(.trailing, 24)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                 VStack(spacing: 0) {
-                    photo(size: 142).frame(maxHeight: .infinity).padding(.top, 12)
+                    // Earbuds have more to say along the top, so the picture leaves room for it.
+                    photo(size: state.buds == nil ? 142 : 122).frame(maxHeight: .infinity).padding(.top, state.buds == nil ? 12 : 34)
                     modes(size: 18, height: 52).padding(.horizontal, 16)
                     earDetection.padding(.horizontal, 24).frame(height: 54)
+                    if state.earDetection == nil { Color.clear.frame(height: 16) }
                     Rectangle().fill(palette.ink.opacity(0.16)).frame(height: 1).padding(.horizontal, 24)
                     sounds(size: 11.2, height: 44).padding(.horizontal, 24).padding(.bottom, 4)
                 }
@@ -188,18 +196,35 @@ struct WidgetFace: View {
     private func battery(size: CGFloat) -> some View {
         HStack(spacing: size * 0.42) {
             batteryIcon(height: size * 0.92)
-            Text(state.battery.map { "\($0)%" } ?? " ")
+            batteryText
                 .font(.system(size: size, weight: state.isLow ? .bold : .medium).monospacedDigit())
-                .foregroundStyle(state.isLow ? palette.red : palette.ink)
                 .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(state.battery ?? 0)))
         }
         .lineLimit(1)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(state.battery.map { "Battery \($0) percent\(state.isLow ? ", low" : "")" } ?? "Battery unknown")
+        .accessibilityLabel(spokenBattery)
         .accessibilityAddTraits(.isStaticText)
     }
 
-    /// A battery that fills to the real level. Its tip is the red dot.
+    /// Only the side that is low turns red.
+    private var batteryText: Text {
+        func part(_ words: String, _ level: Int) -> Text {
+            Text(words).foregroundStyle(level <= HeadphoneState.lowLevel ? palette.red : palette.ink)
+        }
+        if let left = state.buds?.left, let right = state.buds?.right, left != right {
+            return Text("\(part("L \(left)", left))  \(part("R \(right)", right))")
+        }
+        guard let battery = state.battery else { return Text(" ") }
+        return part(state.buds?.short ?? "\(battery)%", battery)
+    }
+
+    private var spokenBattery: String {
+        guard let battery = state.battery else { return "Battery unknown" }
+        let level = state.buds.flatMap { Buds(left: $0.left, right: $0.right).long(" percent") } ?? "\(battery) percent"
+        return "Battery \(level)\(state.isLow ? ", low" : "")"
+    }
+
+    /// A battery that fills to the real level, or for earbuds the lower side. Its tip is the red dot.
     private func batteryIcon(height: CGFloat) -> some View {
         let width = height * 1.9, line = max(1.3, height * 0.11), inset = line * 2
         let room = width - inset * 2, level = CGFloat(state.battery ?? 0) / 100
@@ -275,23 +300,23 @@ struct WidgetFace: View {
 
     /// The words differ in length, so the gaps between them are equal rather than the words' boxes.
     private func sounds(size: CGFloat, height: CGFloat) -> some View {
-        let widths = Sound.allCases.map { Self.width(of: $0.word, size: size) }
+        let all = state.sounds, widths = all.map { Self.width(of: $0.word(among: all.count), size: size) }
         return GeometryReader { box in
             let count = widths.count, gap = (box.size.width - widths.reduce(0, +)) / CGFloat(count - 1)
-            let index = state.sound.flatMap(Sound.allCases.firstIndex(of:)) ?? 0
+            let chosen = state.sound.flatMap(all.firstIndex(of:)), index = chosen ?? 0
             let start = widths.prefix(index).reduce(0, +) + gap * CGFloat(index)
             ZStack(alignment: .topLeading) {
                 // One bar that slides to the chosen sound. Moved by offset, which widgets can animate.
                 Capsule().fill(palette.red)
                     .frame(width: size * 1.7, height: 2.5)
                     .offset(x: start + widths[index] / 2 - size * 0.85, y: height / 2 + size * 0.86)
-                    .opacity(state.sound == nil ? 0 : 1)
+                    .opacity(chosen == nil ? 0 : 1)
                     .widgetAccentable()
                     .accessibilityHidden(true)
                 HStack(spacing: 0) {
-                    ForEach(Array(Sound.allCases.enumerated()), id: \.element) { i, choice in
+                    ForEach(Array(all.enumerated()), id: \.element) { i, choice in
                         // Each tap area reaches halfway to its neighbours, and a little past the ends.
-                        sound(choice, size: size, height: height).frame(width: widths[i] + gap)
+                        sound(choice, word: choice.word(among: all.count), size: size, height: height).frame(width: widths[i] + gap)
                     }
                 }
                 .offset(x: -gap / 2)
@@ -308,10 +333,10 @@ struct WidgetFace: View {
         ceil((word as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: size, weight: .semibold)]).width)
     }
 
-    private func sound(_ sound: Sound, size: CGFloat, height: CGFloat) -> some View {
+    private func sound(_ sound: Sound, word: String, size: CGFloat, height: CGFloat) -> some View {
         let on = state.sound == sound
         return Button(intent: SetSoundIntent(sound)) {
-            Text(sound.word)
+            Text(word)
                 .font(.system(size: size, weight: on ? .semibold : .regular))
                 .opacity(on ? 1 : tinted ? 0.78 : Design.quiet)
                 .lineLimit(1).fixedSize()
@@ -320,7 +345,7 @@ struct WidgetFace: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(QuietPress())
-        .accessibilityLabel(sound.word)
+        .accessibilityLabel(word)
         .accessibilityAddTraits(on ? .isSelected : [])
         .accessibilityValue(on ? "Selected" : "")
     }
@@ -336,11 +361,12 @@ struct WidgetFace: View {
         return ZStack {
             if tinted {
                 // macOS keeps only transparency here, so this version carries its detail that way.
-                picture("HeadphonesTint")
+                picture("Tint")
             } else {
-                picture("Headphones").brightness(scheme == .dark ? 0.16 : 0)
+                // The photo is lightened on dark. The drawings have their own dark version.
+                picture().brightness(scheme == .dark && shape == .headphone1 ? 0.16 : 0)
                     .opacity(xray ? 0 : 1).blur(radius: xray && !reduceMotion ? 7 : 0)
-                picture("HeadphonesXray")
+                picture("Xray")
                     .opacity(xray ? 1 : 0).blur(radius: xray || reduceMotion ? 0 : 7)
             }
         }
@@ -378,8 +404,10 @@ struct WidgetFace: View {
         }
     }
 
-    private func picture(_ name: String) -> some View {
-        Image(name).resizable().interpolation(.high).scaledToFit()
+    private var shape: Product.Shape { state.product?.shape ?? .headphone1 }
+
+    private func picture(_ look: String = "") -> some View {
+        Image(shape.picture + look).resizable().interpolation(.high).scaledToFit()
     }
 }
 

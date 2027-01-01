@@ -104,6 +104,7 @@ struct HostWindow: View {
                 HelpCard(trouble: link.trouble)
                     .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
             }
+            if let product = link.product, !product.tested { UntestedNote() }
             WidgetFace(state: bridge.state, size: .wide)
                 .frame(width: 364, height: 164)
                 .background(Palette(scheme).ground)
@@ -131,6 +132,19 @@ struct HostWindow: View {
         .padding(34)
         .frame(width: 432, alignment: .leading)
         .animation(reduceMotion ? .easeOut(duration: 0.15) : .smooth(duration: 0.4), value: link.isConnected)
+    }
+}
+
+/// Says plainly that nobody has tried this product with Quietdot yet.
+struct UntestedNote: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Not tested yet").fontWeight(.semibold)
+            Text("Quietdot has only been tried with Headphone (1), so some things here may not work.")
+                .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Link("Tell me how it went", destination: URL(string: "https://github.com/kennyperera005-byte/quietdot/issues/new/choose")!)
+        }
+        .font(.callout)
     }
 }
 
@@ -182,7 +196,8 @@ struct HostMenu: View {
 
     var body: some View {
         Text(link.model ?? link.trouble.title)
-        if let battery = link.battery { Text("\(battery)% battery") }
+        if link.product?.tested == false { Text("Not tested yet with Quietdot") }
+        if let buds = link.buds?.long() { Text("Battery: \(buds)") } else if let battery = link.battery { Text("\(battery)% battery") }
         if link.isConnected {
             Divider()
             choice("Quiet", on: isQuiet, link.setQuiet)
@@ -219,7 +234,8 @@ final class Bridge: ObservableObject {
     @Published private(set) var state = HeadphoneState()
 
     init() {
-        save(HeadphoneState(confirmed: SharedStore.load().confirmed))
+        let last = SharedStore.load()
+        save(HeadphoneState(product: last.product, confirmed: last.confirmed))
         link.onChange = { [weak self] in self?.publish() }
         link.onAnswer = { [weak self] in
             self?.publish()
@@ -232,7 +248,7 @@ final class Bridge: ObservableObject {
         quitObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.save(HeadphoneState(trouble: .appClosed, confirmed: self?.state.confirmed ?? 0)) }
+            MainActor.assumeIsolated { self?.save(HeadphoneState(product: self?.state.product, trouble: .appClosed, confirmed: self?.state.confirmed ?? 0)) }
         }
     }
 
@@ -251,7 +267,7 @@ final class Bridge: ObservableObject {
 
     private func publish() {
         var next = HeadphoneState(
-            connected: link.isConnected, battery: link.battery, mode: link.mode.map(NoiseMode.init),
+            connected: link.isConnected, battery: link.battery, buds: link.buds, product: link.product ?? state.product, mode: link.mode.map(NoiseMode.init),
             sound: link.eq.flatMap(Sound.init), earDetection: link.earDetection, trouble: link.trouble, confirmed: state.confirmed)
         if let mode = next.mode, let old = state.mode, mode != old { next.confirmed += 1 }
         save(next)
@@ -269,29 +285,6 @@ final class Bridge: ObservableObject {
 extension NoiseMode {
     init(_ mode: NoiseCancellationMode) {
         self = switch mode { case .active: .quiet; case .transparent: .open; case .off: .off }
-    }
-}
-
-extension Sound {
-    init?(_ preset: EQPreset) {
-        switch preset {
-        case .balanced: self = .balanced
-        case .moreBass: self = .moreBass
-        case .moreTreble: self = .moreTreble
-        case .voice: self = .voice
-        case .advanced: self = .advanced
-        default: return nil
-        }
-    }
-
-    var preset: EQPreset {
-        switch self {
-        case .balanced: .balanced
-        case .moreBass: .moreBass
-        case .moreTreble: .moreTreble
-        case .voice: .voice
-        case .advanced: .advanced
-        }
     }
 }
 

@@ -5,8 +5,7 @@ set -euo pipefail
 cd "${0:A:h}/.."
 
 stop() { print -r -- "$1"; exit 1; }
-[[ "$(uname -m)" == arm64 ]] || stop "Quietdot has only been built for Macs with Apple silicon (M1 or newer)."
-(( $(sw_vers -productVersion | cut -d. -f1) >= 26 )) || stop "Quietdot needs macOS 26 or newer."
+(( $(sw_vers -productVersion | cut -d. -f1) >= 14 )) || stop "Quietdot needs macOS 14 or newer."
 xcodebuild -version >/dev/null 2>&1 || stop "Xcode isn't ready. Install it from the App Store and open it once. If it still isn't found, run:
   sudo xcode-select -s /Applications/Xcode.app"
 
@@ -33,7 +32,7 @@ LSREG=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchService
 mkdir -p build "$HOME/Applications"
 echo "Building Quietdot. The first time can take a few minutes."
 xcodebuild -project App/Quietdot.xcodeproj -scheme Quietdot -configuration Release \
-  -destination 'platform=macOS,arch=arm64' -derivedDataPath build/xcode \
+  -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath build/xcode \
   CURRENT_PROJECT_VERSION="$(date +%Y%m%d.%H%M%S)" build > build/xcodebuild.log 2>&1 \
   || { grep -E 'error:' build/xcodebuild.log || true; echo "The build failed. The full log is build/xcodebuild.log"; exit 1; }
 [[ "${1:-}" == --build-only ]] && { echo "Built $BUILT"; exit 0; }

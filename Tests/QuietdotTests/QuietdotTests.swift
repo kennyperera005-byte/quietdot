@@ -54,7 +54,7 @@ import Testing
     @Test func survivesSaving() throws {
         for mode in NoiseMode.allCases {
             for sound in Sound.allCases {
-                let state = HeadphoneState(connected: true, battery: 42, mode: mode, sound: sound, earDetection: mode == .open, confirmed: 7)
+                let state = HeadphoneState(connected: true, battery: 42, buds: Buds(left: 42, box: 9), product: Product(.earNote), mode: mode, sound: sound, earDetection: mode == .open, confirmed: 7)
                 #expect(try JSONDecoder().decode(HeadphoneState.self, from: JSONEncoder().encode(state)) == state)
             }
         }
@@ -84,6 +84,7 @@ import Testing
         let old = Data(#"{"connected":true,"battery":42,"mode":"open","sound":"voice","trouble":"searching","confirmed":3}"#.utf8)
         let state = try JSONDecoder().decode(HeadphoneState.self, from: old)
         #expect(state.mode == .open && state.earDetection == nil)
+        #expect(state.product == nil && state.buds == nil && state.sounds == Sound.usual)
     }
 }
 
