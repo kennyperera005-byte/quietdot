@@ -36,6 +36,12 @@ private let without: [DeviceModel] = [.earStick, .earOpen(.white), .cmfClipPro(.
         }
     }
 
+    @Test(arguments: Product.Shape.allCases, ["", "Xray", "Tint"]) func everyPictureIsThere(shape: Product.Shape, look: String) throws {
+        let assets = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../App/Shared/Assets.xcassets/\(shape.picture)\(look).imageset")
+        let files = try FileManager.default.contentsOfDirectory(atPath: assets.path)
+        #expect(files.contains { $0.hasSuffix(".png") })
+    }
+
     @Test func headphone1IsUnchanged() {
         #expect(Product(.headphone1(.black))?.sounds == Sound.usual)
         #expect(Sound.usual.map { $0.word(among: 5) } == ["Balanced", "More bass", "More treble", "Voice", "Advanced"])

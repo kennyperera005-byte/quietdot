@@ -4,7 +4,15 @@ import Foundation
 public struct Product: Codable, Equatable, Sendable {
     /// Which picture stands for it. Only Headphone (1) has a photo. The rest are plain drawings of the
     /// kind of product, not of the exact model.
-    public enum Shape: String, Codable, CaseIterable, Sendable { case headphone1, overEar, earbuds, neckband }
+    /// The drawings are made by scripts/draw-products.swift.
+    public enum Shape: String, Codable, CaseIterable, Sendable {
+        case headphone1, overEar, earbuds, neckband
+
+        /// Name of the picture. "Xray" and "Tint" versions exist too.
+        public var picture: String {
+            switch self { case .headphone1: "Headphones"; case .overEar: "OverEar"; case .earbuds: "Earbuds"; case .neckband: "Neckband" }
+        }
+    }
 
     public var name: String
     public var shape: Shape

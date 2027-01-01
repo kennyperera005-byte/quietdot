@@ -361,11 +361,12 @@ struct WidgetFace: View {
         return ZStack {
             if tinted {
                 // macOS keeps only transparency here, so this version carries its detail that way.
-                picture("HeadphonesTint", .tint)
+                picture("Tint")
             } else {
-                picture("Headphones", .solid).brightness(scheme == .dark ? 0.16 : 0)
+                // The photo is lightened on dark. The drawings have their own dark version.
+                picture().brightness(scheme == .dark && shape == .headphone1 ? 0.16 : 0)
                     .opacity(xray ? 0 : 1).blur(radius: xray && !reduceMotion ? 7 : 0)
-                picture("HeadphonesXray", .xray)
+                picture("Xray")
                     .opacity(xray ? 1 : 0).blur(radius: xray || reduceMotion ? 0 : 7)
             }
         }
@@ -403,14 +404,10 @@ struct WidgetFace: View {
         }
     }
 
-    /// A photo of Headphone (1), or a plain drawing for everything else.
-    @ViewBuilder private func picture(_ name: String, _ look: ProductArt.Look) -> some View {
-        let shape = state.product?.shape ?? .headphone1
-        if shape == .headphone1 {
-            Image(name).resizable().interpolation(.high).scaledToFit()
-        } else {
-            ProductArt(shape: shape, look: look)
-        }
+    private var shape: Product.Shape { state.product?.shape ?? .headphone1 }
+
+    private func picture(_ look: String = "") -> some View {
+        Image(shape.picture + look).resizable().interpolation(.high).scaledToFit()
     }
 }
 
