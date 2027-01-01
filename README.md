@@ -17,8 +17,8 @@ It works on my Mac with my Headphone (1). That is all I can promise so far. The 
 | | |
 |---|---|
 | **Tested** | One black Headphone (1), firmware 1.0.1.81, on one Apple silicon Mac |
-| **Not tested yet** | Headphone (1) Pro and (a); Ear, Ear (1), (2), (3), (3a), (a) and (note); CMF Headphone Pro, Neckband Pro, Buds, Buds Neo, Buds Pro, Buds Pro 2, Buds 2, Buds 2 Plus and Buds 2a. Also other Macs, other firmware and the other Headphone (1) colour |
-| **Not supported** | Products without noise control: Ear (stick), Ear (open), CMF Clip Pro, CMF Speaker S and M. Also Intel Macs |
+| **Not tested yet** | Headphone (1) Pro and (a); Ear, Ear (1), (2), (3), (3a), (a) and (note); CMF Headphone Pro, Neckband Pro, Buds, Buds Neo, Buds Pro, Buds Pro 2, Buds 2, Buds 2 Plus and Buds 2a. Also macOS 14 and 15, Intel Macs, other Macs, other firmware and the other Headphone (1) colour |
+| **Not supported** | Products without noise control: Ear (stick), Ear (open), CMF Clip Pro, CMF Speaker S and M. Also macOS 13 and older |
 
 If you try it, please [tell me how it went](../../issues/new/choose), even if it didn't work. That helps most right now.
 
@@ -35,11 +35,11 @@ A small app has to stay open in the menu bar, because widgets can't use Bluetoot
 
 ## Install
 
-You need an Apple silicon Mac with macOS 26 or newer.
+You need a Mac with macOS 14 or newer. Apple silicon and Intel should both work, but only Apple silicon with a recent macOS has been tried.
 
 1. [Download the latest Quietdot](../../releases/latest), choose the file that starts with `Quietdot` and ends in `.zip`, and unzip it.
 2. Drag Quietdot into your Applications folder. Do this before you open it, or the widget may not show up.
-3. Open Quietdot. macOS will say it was blocked. Choose Done.
+3. Open Quietdot. macOS will say it was blocked. Choose Done, or OK on older versions. Don't choose to move it to the Trash.
 4. Open System Settings, then Privacy & Security. Scroll down to the message about Quietdot and choose Open Anyway. You may need your password.
 5. Allow Bluetooth when macOS asks.
 6. Right-click your desktop, choose Edit Widgets, and search for Quietdot.
@@ -72,7 +72,7 @@ Please don't pass on the app you built. Its signature can include your name or e
 - **Not connected:** connect the headphones in Bluetooth settings and choose them as the Mac's sound output first.
 - **Can't connect:** close Nothing X on your phone and any ear (web) page. The headphones may only accept one controlling app at a time.
 - **No widget in the list:** check that Quietdot is in an Applications folder, open it from there, then look again.
-- **Anything else:** choose Show log in Finder from the menu bar icon. The log has no serial numbers, addresses or device names.
+- **Anything else:** choose Show log in Finder from the menu bar icon. The log says which Quietdot, macOS and kind of Mac you have, and what your headphones answered. It has no serial numbers, addresses or device names.
 
 ## Known issue
 
@@ -94,6 +94,7 @@ swift test                          # automatic tests
 ./scripts/snapshots.sh states.png   # draw every widget state
 ./scripts/snapshots.sh products.png --products   # draw each kind of product
 ./scripts/make-download.sh          # make the zip people download
+./scripts/make-download.sh test1    # the same, named as a test version
 ```
 
 ## Credits and licence

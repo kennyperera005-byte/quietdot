@@ -13,7 +13,7 @@ body:
     validations: { required: true }
   - type: input
     id: mac
-    attributes: { label: Your Mac and macOS version, placeholder: "MacBook Air M4, macOS 27.2" }
+    attributes: { label: Your Mac and macOS version, placeholder: "MacBook Air M4, macOS 27.2, or MacBook Pro 2019 Intel, macOS 15.7" }
     validations: { required: true }
   - type: input
     id: headphones

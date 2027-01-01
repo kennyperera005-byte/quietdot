@@ -3,11 +3,19 @@ An early test version of a Mac desktop widget for Nothing and CMF
 headphones and earbuds with noise control. Only tested with Headphone (1).
 Unofficial, by Ryan Perera. Not made, endorsed or supported by Nothing.
 
-You need an Apple silicon Mac with macOS 26 or newer.
+You need a Mac with macOS 14 or newer, Apple silicon or Intel.
+
+WHAT HAS BEEN TESTED
+Only a black Headphone (1) on one Apple silicon Mac with a recent macOS. Other
+products, Intel Macs, macOS 14 and macOS 15 are built in but not tested yet.
+Ear (stick), Ear (open), CMF Clip Pro and the CMF speakers aren't supported,
+because they have no noise control.
 
 TO INSTALL
+If you already have Quietdot, quit it first and let this one replace it.
 1. Drag Quietdot into your Applications folder. Do this before you open it.
-2. Open Quietdot. macOS will say it was blocked. Choose Done.
+2. Open Quietdot. macOS will say it was blocked. Choose Done, or OK
+   on older versions. Don't choose to move it to the Trash.
 3. Open System Settings, then Privacy & Security. Scroll down to the message
    about Quietdot and choose Open Anyway. You may need your password.
 4. Allow Bluetooth when macOS asks.
@@ -30,7 +38,11 @@ KNOWN ISSUE
 After a force quit, the widget shows old information until you tap it.
 
 TELL ME HOW IT WENT
-Email hello@ryanperera.blog, even if it didn't work.
+Email hello@ryanperera.blog, even if it didn't work. Please say which Mac,
+macOS and headphones or earbuds you have. Then, for each of these, whether it
+worked: connecting, the battery, Quiet, Open, Off, the sounds, ear detection.
+If something failed, choose Show log in Finder from the menu bar icon and
+attach that file. It has no serial numbers, addresses or device names.
 
 The code is free and open source under the GPL-3.0 licence:
 https://github.com/kennyperera005-byte/quietdot

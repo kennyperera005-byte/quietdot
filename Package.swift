@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Quietdot",
-    platforms: [.macOS("26.0")],
+    platforms: [.macOS("14.0")],
     products: [
         .library(name: "HeadphoneKit", targets: ["HeadphoneKit"]),
         .library(name: "HeadphoneShared", targets: ["HeadphoneShared"])

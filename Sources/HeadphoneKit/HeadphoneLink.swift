@@ -69,7 +69,7 @@ public final class HeadphoneLink: ObservableObject {
         ))
         device.mayConnect = { [ours] in ours.mayConnect(to: $0) }
         device.onEarDetection = { [weak self] in self?.updateEarDetection($0) }
-        TestLog.write("app started")
+        TestLog.write("app started, \(TestLog.setup)")
         Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
@@ -398,6 +398,18 @@ public enum TestLog {
     private static let system = os.Logger(subsystem: "blog.ryanperera.quietdot", category: "app")
     public static let url = FileManager.default.homeDirectoryForCurrentUser
         .appending(path: "Library/Logs/Quietdot/quietdot.log")
+    /// Which version is running on what kind of Mac. Nothing that says whose.
+    static var setup: String {
+        #if arch(arm64)
+        let chip = "Apple silicon"
+        #else
+        let chip = "Intel"
+        #endif
+        let system = ProcessInfo.processInfo.operatingSystemVersion
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown"
+        return "version \(version), macOS \(system.majorVersion).\(system.minorVersion).\(system.patchVersion), \(chip)"
+    }
+
     /// About a week or more of normal use. Older lines are dropped.
     static let limit = 256 * 1024
 
