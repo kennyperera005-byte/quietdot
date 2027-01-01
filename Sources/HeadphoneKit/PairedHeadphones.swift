@@ -50,12 +50,19 @@ final class PairedHeadphones {
         return answer
     }
 
+    /// Leave this one alone until what's playing changes.
+    func refuse(_ id: UUID?) {
+        if let id { refuse(id, playing: Set(playing.map(\.address))) }
+    }
+
     func refuse(_ id: UUID, playing: Set<String>) { refused[id] = playing }
     func isRefused(_ id: UUID, playing: Set<String>) -> Bool { refused[id] == playing }
 
     // MARK: Plain rules, covered by tests
 
-    nonisolated static func isFactoryName(_ name: String) -> Bool { name.hasPrefix("Nothing ") || name.hasPrefix("CMF ") }
+    nonisolated static func isFactoryName(_ name: String) -> Bool {
+        name.hasPrefix("Nothing ") || name.hasPrefix("CMF ") || ["Ear (2)", "Buds Pro", "Neckband Pro"].contains(name)
+    }
 
     nonisolated static func matches(name: String, pairedNames: [String]) -> Bool {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

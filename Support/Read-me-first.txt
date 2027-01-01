@@ -1,5 +1,6 @@
 QUIETDOT
-An early test version of a Mac desktop widget for Nothing Headphone (1).
+An early test version of a Mac desktop widget for Nothing and CMF
+headphones and earbuds with noise control. Only tested with Headphone (1).
 Unofficial, by Ryan Perera. Not made, endorsed or supported by Nothing.
 
 You need an Apple silicon Mac with macOS 26 or newer.

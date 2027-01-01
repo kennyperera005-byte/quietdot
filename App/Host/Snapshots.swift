@@ -1,4 +1,5 @@
 #if TOOLS // Only in builds made by scripts/snapshots.sh, never in the app people install.
+import HeadphoneKit
 import HeadphoneShared
 import SwiftUI
 
@@ -10,7 +11,7 @@ enum Snapshots {
         let args = CommandLine.arguments
         if args.contains("--accessibility") { printAccessibility(); exit(0) }
         guard let i = args.firstIndex(of: "--snapshots"), args.count > i + 1 else { return }
-        let renderer = ImageRenderer(content: args.contains("--large") ? AnyView(LargeSheet()) : AnyView(Sheet()))
+        let renderer = ImageRenderer(content: args.contains("--products") ? AnyView(ProductSheet()) : args.contains("--large") ? AnyView(LargeSheet()) : AnyView(Sheet()))
         renderer.scale = 2
         if let image = renderer.cgImage {
             try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: args[i + 1]))
@@ -73,6 +74,49 @@ enum Snapshots {
             }
             .toggleStyle(DotSwitch())
             .padding(20)
+        }
+    }
+
+    /// One of each kind of product and each list of sounds, in every size and look.
+    private struct ProductSheet: View {
+        private let states: [HeadphoneState] = {
+            let models: [(DeviceModel, NoiseMode, Sound, Buds?)] = [
+                (.ear(.black), .quiet, .balanced, Buds(left: 80, right: 76, box: 90)),
+                (.cmfBudsPro2(.black), .open, .vocals, Buds(left: 100, right: 95, box: 100)),
+                (.cmfBudsNeo(.orange), .off, .immersion, Buds(left: 12, right: 60)),
+                (.headphone1Pro(.black), .open, .instrument, nil),
+                (.cmfHeadphonePro(.darkGrey), .quiet, .pop, nil),
+                (.cmfNeckbandPro(.black), .quiet, .voice, nil),
+                (.cmfNeckbandPro(.black), .open, .voice, nil)
+            ]
+            return models.map { model, mode, sound, buds in
+                HeadphoneState(connected: true, battery: buds?.lowest ?? 65, buds: buds, product: Product(model), mode: mode, sound: sound, earDetection: model.supportsInEarDetection ? true : nil)
+            } + [HeadphoneState(product: Product(.ear(.black)), trouble: .notSupported)]
+        }()
+        var body: some View {
+            VStack(spacing: 0) {
+                ForEach(0..<3) { look in
+                    HStack(alignment: .top, spacing: 14) {
+                        ForEach(states.indices, id: \.self) { i in
+                            VStack(spacing: 14) {
+                                face(states[i], .small, look)
+                                face(states[i], .wide, look)
+                                face(states[i], .large, look)
+                            }
+                        }
+                    }
+                    .padding(18)
+                    .background([Color(red: 0.76, green: 0.81, blue: 0.82), Color(red: 0.15, green: 0.2, blue: 0.23), Color(red: 0.28, green: 0.38, blue: 0.5)][look])
+                    .environment(\.colorScheme, look == 0 ? .light : .dark)
+                }
+            }
+        }
+        private func face(_ state: HeadphoneState, _ size: WidgetFace.Size, _ look: Int) -> some View {
+            WidgetFace(state: state, size: size).frame(width: size == .small ? 164 : 344, height: size == .large ? 344 : 164)
+                .environment(\.widgetRenderingMode, look == 2 ? .accented : .fullColor)
+                .grayscale(look == 2 ? 1 : 0)
+                .background(look == 2 ? Color.white.opacity(0.12) : Palette(look == 0 ? .light : .dark).ground)
+                .clipShape(RoundedRectangle(cornerRadius: 27.9, style: .continuous))
         }
     }
 

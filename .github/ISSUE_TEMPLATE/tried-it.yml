@@ -17,7 +17,7 @@ body:
     validations: { required: true }
   - type: input
     id: headphones
-    attributes: { label: Your headphones, colour and firmware, placeholder: "Headphone (1), white, firmware from the Nothing X app" }
+    attributes: { label: Your headphones, colour and firmware, placeholder: "Headphone (1), CMF Buds Pro 2 or other, colour, firmware from the Nothing X app" }
     validations: { required: true }
   - type: textarea
     id: notes

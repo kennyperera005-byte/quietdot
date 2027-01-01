@@ -48,6 +48,7 @@ enum BluetoothCommand {
         static let ancC: UInt16            = 0x6003
         static let setANCResult: UInt16    = 0x700F
         static let setEQResult: UInt16     = 0x7010
+        static let setListeningModeResult: UInt16 = 0x701D
         static let setInEarResult: UInt16  = 0x7004
         static let setAdvancedEQResult: UInt16 = 0x704F
         static let batteryA: UInt16        = 0xE001

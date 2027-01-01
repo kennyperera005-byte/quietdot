@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Draws every widget state to a picture:  ./scripts/snapshots.sh out.png
 # Only the large widget:           ./scripts/snapshots.sh out.png --large
+# Every kind of product:          ./scripts/snapshots.sh out.png --products
 # Or lists what VoiceOver finds:          ./scripts/snapshots.sh --accessibility
 # Uses a separate build. The installed app has none of these options.
 set -euo pipefail

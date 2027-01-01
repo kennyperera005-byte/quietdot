@@ -11,7 +11,11 @@ import os
 public final class HeadphoneLink: ObservableObject {
     @Published public private(set) var status = "Looking for your headphones"
     @Published public private(set) var model: String?
+    /// What the connected pair is and can do.
+    @Published public private(set) var product: Product?
+    /// For earbuds, the side that runs out first.
     @Published public private(set) var battery: Int?
+    @Published public private(set) var buds: Buds?
     @Published public private(set) var mode: NoiseCancellationMode?
     @Published public private(set) var eq: EQPreset?
     /// Nil until the headphones have said.
@@ -28,6 +32,7 @@ public final class HeadphoneLink: ObservableObject {
     public var onAnswer: (() -> Void)?
 
     private var device: Device!
+    private var deviceModel: DeviceModel?
     private let ours = PairedHeadphones()
     private var pending: PendingMode?
     /// The connected pair, as it gave it. Never written to the log.
@@ -74,6 +79,7 @@ public final class HeadphoneLink: ObservableObject {
                     if self.soundWasConnected {
                         self.soundWasConnected = false
                         TestLog.write("no longer a sound output, letting go")
+                        if self.trouble == .notSupported { self.setTrouble(.searching) }
                     }
                     if self.device.connectionStatus == .scanning { self.device.stopScanning() } else if self.device.connectionStatus != .disconnected { self.device.disconnect() }
                     continue
@@ -160,12 +166,23 @@ public final class HeadphoneLink: ObservableObject {
         guard isConnected else { return }
         TestLog.write("sent EQ \(preset.displayName)")
         device.setEQPreset(preset)
+        askAgain { $0.eq != preset }
     }
 
     public func setEarDetection(_ on: Bool) {
         guard isConnected else { return }
         TestLog.write("sent ear detection \(on ? "on" : "off")")
         device.setInEarDetection(on)
+        askAgain { $0.earDetection != on }
+    }
+
+    /// Not every product says when a change has happened, so ask once if there's no word soon.
+    private func askAgain(if stillWaiting: @escaping (HeadphoneLink) -> Bool) {
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(700))
+            guard let self, self.isConnected, stillWaiting(self) else { return }
+            self.device.refreshStatus()
+        }
     }
 
     private func updateEarDetection(_ on: Bool) {
@@ -180,17 +197,10 @@ public final class HeadphoneLink: ObservableObject {
 
     private var lastLevel: NoiseCancellationMode.Active {
         get {
-            switch UserDefaults.standard.string(forKey: "noiseLevel") {
-            case "low": .low
-            case "mid": .mid
-            case "adaptive": .adaptive
-            default: .high
-            }
+            Strength.pick(saved: UserDefaults.standard.string(forKey: Strength.key(for: deviceModel)),
+                          offered: deviceModel.map(NoiseCancellationMode.Active.allSupported) ?? NoiseCancellationMode.Active.allCases)
         }
-        set {
-            let name = switch newValue { case .low: "low"; case .mid: "mid"; case .high: "high"; case .adaptive: "adaptive" }
-            UserDefaults.standard.set(name, forKey: "noiseLevel")
-        }
+        set { UserDefaults.standard.set(Strength.name(newValue), forKey: Strength.key(for: deviceModel)) }
     }
 
     private func updateEQ(_ value: EQPreset?) {
@@ -238,11 +248,12 @@ public final class HeadphoneLink: ObservableObject {
     private func send(_ target: NoiseCancellationMode) {
         sendCount += 1
         let thisSend = sendCount
-        pending = PendingMode(target: target, sentAt: .now)
+        pending = PendingMode(target: target, sentAt: .now, anyStrength: Strength.isUncertain(deviceModel))
         waiting = true
         problem = nil
         TestLog.write("sent \(target.label)")
         device.setNoiseCancellationMode(target)
+        askAgain { $0.waiting && $0.sendCount == thisSend }
         Task {
             try? await Task.sleep(for: .seconds(5))
             guard waiting, thisSend == sendCount else { return }
@@ -263,6 +274,15 @@ public final class HeadphoneLink: ObservableObject {
                 device.disconnect()
                 return
             }
+            guard let product = Product(info.model) else {
+                TestLog.write("\(info.model.displayName) has no noise control, not supported")
+                ours.refuse(device.currentPeripheralIdentifier)
+                setTrouble(.notSupported)
+                device.disconnect()
+                return
+            }
+            self.product = product
+            deviceModel = info.model
             TestLog.write(answer == .ours ? "confirmed as paired with this Mac" : "matched by name only")
             address = info.bluetoothAddress
             model = info.model.displayName
@@ -287,7 +307,7 @@ public final class HeadphoneLink: ObservableObject {
     private func disconnected() {
         attempt?.cancel()
         searchingSince = .now
-        model = nil; battery = nil; mode = nil; eq = nil; earDetection = nil; waiting = false
+        model = nil; product = nil; deviceModel = nil; battery = nil; buds = nil; mode = nil; eq = nil; earDetection = nil; waiting = false
         address = nil; pending = nil; problem = nil
         status = "Looking for your headphones"
         TestLog.write("disconnected")
@@ -295,13 +315,21 @@ public final class HeadphoneLink: ObservableObject {
     }
 
     private func updateBattery(_ value: Battery?) {
-        guard case .single(let level)? = value else { return }
+        guard let value else { return }
         lastHeard = .now
-        let percent = min(max(level.level, 0), 100)
-        guard battery != percent else { return }
+        let percent: Int?, sides: Buds?
+        switch value {
+        case .single(let level):
+            percent = min(max(level.level, 0), 100); sides = nil
+        case .budsWithCase(let box, let left, let right):
+            let now = Buds(left: left, right: right, box: box)
+            percent = now.lowest; sides = now
+        }
+        guard battery != percent || buds != sides else { return }
         battery = percent
+        buds = sides
         onChange?()
-        TestLog.write("battery \(percent)%")
+        TestLog.write("battery \(sides?.long() ?? percent.map { "\($0)%" } ?? "unknown")")
     }
 
     private func updateMode(_ value: NoiseCancellationMode?) {
@@ -347,8 +375,12 @@ public final class HeadphoneLink: ObservableObject {
 struct PendingMode {
     let target: NoiseCancellationMode
     let sentAt: Date
+    var anyStrength = false
 
-    func isConfirmed(by reported: NoiseCancellationMode) -> Bool { reported == target }
+    func isConfirmed(by reported: NoiseCancellationMode) -> Bool {
+        if anyStrength, case .active = target, case .active = reported { return true }
+        return reported == target
+    }
 }
 
 extension NoiseCancellationMode {

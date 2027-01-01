@@ -35,7 +35,7 @@ struct NoiseWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "NoiseWidget", provider: StateProvider()) { NoiseWidgetView(state: $0.state) }
             .configurationDisplayName("Noise Mode")
-            .description("Unofficial. Noise mode, battery and equalizer for Nothing Headphone (1).")
+            .description("Unofficial. Noise mode, battery and equalizer for Nothing and CMF headphones and earbuds. Only tested with Headphone (1).")
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
             .contentMarginsDisabled()
     }

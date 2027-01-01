@@ -1182,7 +1182,7 @@ extension Device {
                 sendReadInEarRequest()
 
             // Local change: the same read-back for the equalizer.
-            case BluetoothCommand.Response.setEQResult:
+            case BluetoothCommand.Response.setEQResult, BluetoothCommand.Response.setListeningModeResult:
                 Logger.parsing.info("Equalizer change answered, status \(response.payload.first.map(String.init) ?? "empty", privacy: .public)")
                 sendReadEQRequest()
                 sendReadAdvancedEQRequest()
