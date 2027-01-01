@@ -37,7 +37,7 @@ A small app has to stay open in the menu bar, because widgets can't use Bluetoot
 
 You need a Mac with macOS 14 or newer. Apple silicon and Intel should both work, but only Apple silicon with a recent macOS has been tried.
 
-1. [Download the latest Quietdot](../../releases/latest), choose the file that starts with `Quietdot` and ends in `.zip`, and unzip it.
+1. [Download the test version](../../releases/tag/v0.2.0-test1), choose the file that starts with `Quietdot` and ends in `.zip`, and unzip it. If you only need Headphone (1) on an Apple silicon Mac with macOS 26 or newer, use [the main version](../../releases/latest) instead.
 2. Drag Quietdot into your Applications folder. Do this before you open it, or the widget may not show up.
 3. Open Quietdot. macOS will say it was blocked. Choose Done, or OK on older versions. Don't choose to move it to the Trash.
 4. Open System Settings, then Privacy & Security. Scroll down to the message about Quietdot and choose Open Anyway. You may need your password.
