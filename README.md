@@ -18,7 +18,9 @@ It works on my Mac with my headphones. That is all I can promise so far.
 |---|---|
 | **Tested** | One black Headphone (1), firmware 1.0.1.81, on one Apple silicon Mac |
 | **Not tested** | Other Macs, other firmware, or the white Headphone (1) |
-| **Not supported** | Other Nothing or CMF models, and Intel Macs |
+| **Not in this version** | Other Nothing or CMF models, Intel Macs, and macOS 14 or 15 |
+
+**Have another pair, an Intel Mac or macOS 14?** [Try the test version](../../releases/tag/v0.2.0-test1). It adds 18 more Nothing and CMF products with noise control. Nobody has tried them yet, so please tell me how it goes.
 
 If you try it, please [tell me how it went](../../issues/new/choose), even if it didn't work. That helps most right now.
 
